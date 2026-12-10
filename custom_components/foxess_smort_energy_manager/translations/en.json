@@ -2,10 +2,18 @@
   "config": {
     "step": {
       "user": {
-        "title": "FoxESS Inverter Entities",
-        "description": "Select the FoxESS Modbus entities that FoxESS Smort Energy Manager will monitor and control.",
+        "title": "Select FoxESS Inverter",
+        "description": "Choose your FoxESS Modbus device. All control and telemetry entities will be detected automatically.",
         "data": {
           "name": "Manager Name",
+          "device_id": "FoxESS Inverter Device",
+          "customize_entities": "Review or customize detected entities manually"
+        }
+      },
+      "entities": {
+        "title": "FoxESS Inverter Entities",
+        "description": "Review auto-detected entities or select specific FoxESS entities manually.",
+        "data": {
           "work_mode_entity": "Inverter Work Mode (Select)",
           "battery_soc_entity": "Battery State of Charge (Sensor)",
           "export_limit_entity": "Export Power Limit (Number)",
@@ -16,7 +24,7 @@
           "bms2_kwh_entity": "BMS 2 Remaining kWh (Optional Sensor)",
           "pv_power_entity": "Live PV Power (Optional Sensor)",
           "load_power_entity": "Live House Load Power (Optional Sensor)",
-          "grid_power_entity": "Live Grid Consumption Power (Optional Sensor)"
+          "grid_power_entity": "Live Grid Power (Optional Sensor)"
         }
       },
       "parameters": {
@@ -35,26 +43,17 @@
         }
       },
       "reconfigure": {
-        "title": "Reconfigure Inverter Entities",
-        "description": "Update the linked FoxESS Modbus entities for this manager.",
+        "title": "Reconfigure FoxESS Inverter",
+        "description": "Change the linked FoxESS device or enable manual entity customization.",
         "data": {
           "name": "Manager Name",
-          "work_mode_entity": "Inverter Work Mode (Select)",
-          "battery_soc_entity": "Battery State of Charge (Sensor)",
-          "export_limit_entity": "Export Power Limit (Number)",
-          "import_limit_entity": "Import Power Limit (Number)",
-          "force_charge_power_entity": "Force Charge Power (Number)",
-          "min_soc_on_grid_entity": "Min SoC On Grid (Number)",
-          "bms1_kwh_entity": "BMS 1 Remaining kWh (Optional Sensor)",
-          "bms2_kwh_entity": "BMS 2 Remaining kWh (Optional Sensor)",
-          "pv_power_entity": "Live PV Power (Optional Sensor)",
-          "load_power_entity": "Live House Load Power (Optional Sensor)",
-          "grid_power_entity": "Live Grid Consumption Power (Optional Sensor)"
+          "device_id": "FoxESS Inverter Device",
+          "customize_entities": "Review or customize detected entities manually"
         }
       }
     },
     "abort": {
-      "reconfigure_successful": "Inverter entities updated successfully.",
+      "reconfigure_successful": "Inverter configuration updated successfully.",
       "reconfigure_failed": "Unable to find config entry to reconfigure."
     }
   },

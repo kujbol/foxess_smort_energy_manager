@@ -278,9 +278,9 @@ def main() -> None:
         )
         if status.stdout.strip():
             subprocess.run(["git", "commit", "-m", f"chore: release v{version}"], cwd=ROOT_DIR, check=True)
-            subprocess.run(["git", "push", "origin", "main"], cwd=ROOT_DIR, check=True)
         else:
             print("Working tree clean, skipping commit.")
+        subprocess.run(["git", "push", "-u", "origin", "main"], cwd=ROOT_DIR, check=True)
     except subprocess.CalledProcessError as e:
         print(f"Failed to commit/push to main: {e}")
         sys.exit(1)

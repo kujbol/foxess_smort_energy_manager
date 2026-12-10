@@ -10,8 +10,10 @@ FRONTEND_DIR = "frontend"
 FRONTEND_FILE = "foxess-smort-energy-card.js"
 FRONTEND_URL = f"/{DOMAIN}/{FRONTEND_FILE}"
 
-# Configuration keys — Inverter control entities
+# Configuration keys — Inverter device & control entities
 CONF_NAME = "name"
+CONF_DEVICE_ID = "device_id"
+CONF_CUSTOMIZE_ENTITIES = "customize_entities"
 CONF_WORK_MODE_ENTITY = "work_mode_entity"
 CONF_BATTERY_SOC_ENTITY = "battery_soc_entity"
 CONF_EXPORT_LIMIT_ENTITY = "export_limit_entity"

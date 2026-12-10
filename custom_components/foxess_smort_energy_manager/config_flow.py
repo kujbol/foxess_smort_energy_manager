@@ -7,8 +7,8 @@ from typing import Any
 import voluptuous as vol
 
 from homeassistant import config_entries
-from homeassistant.core import callback
-from homeassistant.helpers import selector
+from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers import device_registry as dr, entity_registry as er, selector
 
 from .const import (
     CONF_AFTERNOON_CHARGE_KW,
@@ -16,6 +16,8 @@ from .const import (
     CONF_BATTERY_SOC_ENTITY,
     CONF_BMS1_KWH_ENTITY,
     CONF_BMS2_KWH_ENTITY,
+    CONF_CUSTOMIZE_ENTITIES,
+    CONF_DEVICE_ID,
     CONF_DISABLE_SELLING_DEFAULT,
     CONF_EXPORT_LIMIT_ENTITY,
     CONF_EXPORT_LIMIT_W,
@@ -57,6 +59,80 @@ from .const import (
     STEP_PV_KWP,
 )
 
+FOXESS_MODBUS_DOMAIN = "foxess_modbus"
+
+# Mapping of our config key -> (entity domain, ordered canonical foxess_modbus entity keys)
+FOXESS_ENTITY_SPECS: list[tuple[str, str, tuple[str, ...]]] = [
+    (CONF_WORK_MODE_ENTITY, "select", ("work_mode",)),
+    (CONF_BATTERY_SOC_ENTITY, "sensor", ("battery_soc", "battery_soc_1", "battery_soc_2")),
+    (CONF_EXPORT_LIMIT_ENTITY, "number", ("export_power_limit", "export_limit")),
+    (CONF_IMPORT_LIMIT_ENTITY, "number", ("import_power_limit", "import_limit")),
+    (CONF_FORCE_CHARGE_POWER_ENTITY, "number", ("force_charge_power",)),
+    (CONF_MIN_SOC_ON_GRID_ENTITY, "number", ("min_soc_on_grid", "min_soc")),
+    (CONF_BMS1_KWH_ENTITY, "sensor", ("bms_kwh_remaining_1", "bms_kwh_remaining")),
+    (CONF_BMS2_KWH_ENTITY, "sensor", ("bms_kwh_remaining_2",)),
+    (CONF_PV_POWER_ENTITY, "sensor", ("pv_power_now", "pv_power")),
+    (CONF_LOAD_POWER_ENTITY, "sensor", ("load_power",)),
+    (CONF_GRID_POWER_ENTITY, "sensor", ("grid_ct", "grid_consumption")),
+]
+
+ALL_ENTITY_KEYS = tuple(spec[0] for spec in FOXESS_ENTITY_SPECS)
+
+
+def _get_foxess_modbus_devices(hass: HomeAssistant) -> list[dr.DeviceEntry]:
+    """Return all registered foxess_modbus devices."""
+    dev_reg = dr.async_get(hass)
+    return [
+        dev
+        for dev in dev_reg.devices.values()
+        if any(ident[0] == FOXESS_MODBUS_DOMAIN for ident in dev.identifiers)
+    ]
+
+
+def _matches_key(identifier: str, key: str) -> bool:
+    """Return True if identifier equals key or ends with '_{key}'."""
+    ident = identifier.lower()
+    k = key.lower()
+    return ident == k or ident.endswith(f"_{k}")
+
+
+def discover_foxess_entities(hass: HomeAssistant, device_id: str) -> dict[str, str]:
+    """Auto-discover FoxESS Modbus control and telemetry entities for a device."""
+    ent_reg = er.async_get(hass)
+    entries = er.async_entries_for_device(ent_reg, device_id, include_disabled_entities=False)
+
+    discovered: dict[str, str] = {}
+    for conf_key, expected_domain, candidate_keys in FOXESS_ENTITY_SPECS:
+        domain_entries = [e for e in entries if e.domain == expected_domain]
+        matched_entity_id: str | None = None
+
+        # Pass 1: Match canonical foxess_modbus unique_id (immune to entity_id renames & translations)
+        for key in candidate_keys:
+            for entry in domain_entries:
+                if entry.unique_id and _matches_key(entry.unique_id, key):
+                    matched_entity_id = entry.entity_id
+                    break
+            if matched_entity_id:
+                break
+
+        # Pass 2: Fallback to entity_id object_id suffix/prefix matching
+        if not matched_entity_id:
+            for key in candidate_keys:
+                for entry in domain_entries:
+                    object_id = entry.entity_id.split(".", 1)[-1].lower()
+                    if _matches_key(object_id, key) or (
+                        key == "pv_power" and object_id.startswith("pv_power_")
+                    ):
+                        matched_entity_id = entry.entity_id
+                        break
+                if matched_entity_id:
+                    break
+
+        if matched_entity_id:
+            discovered[conf_key] = matched_entity_id
+
+    return discovered
+
 
 def _entity_opt(
     schema_dict: dict[Any, Any],
@@ -80,15 +156,50 @@ def _entity_opt(
             schema_dict[vol.Optional(key)] = sel
 
 
-def get_entities_schema(defaults: dict[str, Any] | None = None) -> vol.Schema:
-    """Step 1: Select FoxESS inverter control and telemetry entities."""
+def get_device_schema(
+    hass: HomeAssistant,
+    defaults: dict[str, Any] | None = None,
+) -> vol.Schema:
+    """Step 1: Choose a FoxESS inverter device for automatic entity discovery."""
     defaults = defaults or {}
+    foxess_devices = _get_foxess_modbus_devices(hass)
+
+    device_selector = (
+        selector.DeviceSelector(selector.DeviceSelectorConfig(integration=FOXESS_MODBUS_DOMAIN))
+        if foxess_devices
+        else selector.DeviceSelector()
+    )
+
+    default_device_id = defaults.get(CONF_DEVICE_ID)
+    if not default_device_id and len(foxess_devices) == 1:
+        default_device_id = foxess_devices[0].id
+
     schema_dict: dict[Any, Any] = {
         vol.Required(
             CONF_NAME,
             default=defaults.get(CONF_NAME, DEFAULT_NAME),
         ): selector.TextSelector(),
     }
+
+    if default_device_id:
+        schema_dict[vol.Optional(CONF_DEVICE_ID, default=default_device_id)] = device_selector
+    else:
+        schema_dict[vol.Optional(CONF_DEVICE_ID)] = device_selector
+
+    schema_dict[
+        vol.Optional(
+            CONF_CUSTOMIZE_ENTITIES,
+            default=bool(defaults.get(CONF_CUSTOMIZE_ENTITIES, False)),
+        )
+    ] = selector.BooleanSelector()
+
+    return vol.Schema(schema_dict)
+
+
+def get_entities_schema(defaults: dict[str, Any] | None = None) -> vol.Schema:
+    """Optional entity override step (pre-filled from device auto-discovery)."""
+    defaults = defaults or {}
+    schema_dict: dict[Any, Any] = {}
 
     _entity_opt(schema_dict, CONF_WORK_MODE_ENTITY, "select", defaults, required=True)
     _entity_opt(schema_dict, CONF_BATTERY_SOC_ENTITY, "sensor", defaults, required=True)
@@ -191,23 +302,61 @@ def get_parameters_schema(defaults: dict[str, Any] | None = None) -> vol.Schema:
 
 
 class SmortEnergyConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
-    """Handle a 2-step config flow for FoxESS Smort Energy Manager."""
+    """Handle config flow for FoxESS Smort Energy Manager."""
 
     VERSION = 1
 
     def __init__(self) -> None:
         self._config_data: dict[str, Any] = {}
+        self._reconfigure_entry: config_entries.ConfigEntry | None = None
 
     async def async_step_user(
         self, user_input: dict[str, Any] | None = None
     ) -> config_entries.ConfigFlowResult:
-        """Step 1: Select inverter control & telemetry entities."""
+        """Step 1: Select FoxESS device (auto-discovers inverter entities)."""
         if user_input is not None:
-            self._config_data.update(user_input)
+            name = (user_input.get(CONF_NAME) or DEFAULT_NAME).strip()
+            device_id = user_input.get(CONF_DEVICE_ID)
+            customize = bool(user_input.get(CONF_CUSTOMIZE_ENTITIES, False))
+
+            self._config_data = {CONF_NAME: name}
+            if device_id:
+                self._config_data[CONF_DEVICE_ID] = device_id
+                discovered = discover_foxess_entities(self.hass, device_id)
+                self._config_data.update(discovered)
+
+            has_required = bool(
+                self._config_data.get(CONF_WORK_MODE_ENTITY)
+                and self._config_data.get(CONF_BATTERY_SOC_ENTITY)
+            )
+            if customize or not has_required:
+                return await self.async_step_entities()
+
             return await self.async_step_parameters()
 
         return self.async_show_form(
             step_id="user",
+            data_schema=get_device_schema(self.hass, self._config_data),
+        )
+
+    async def async_step_entities(
+        self, user_input: dict[str, Any] | None = None
+    ) -> config_entries.ConfigFlowResult:
+        """Optional step: Review or manually select individual inverter entities."""
+        if user_input is not None:
+            for key in ALL_ENTITY_KEYS:
+                if key in user_input:
+                    self._config_data[key] = user_input[key]
+                else:
+                    self._config_data.pop(key, None)
+
+            if self._reconfigure_entry is not None:
+                return await self._async_finish_reconfigure()
+
+            return await self.async_step_parameters()
+
+        return self.async_show_form(
+            step_id="entities",
             data_schema=get_entities_schema(self._config_data),
         )
 
@@ -229,7 +378,7 @@ class SmortEnergyConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     async def async_step_reconfigure(
         self, user_input: dict[str, Any] | None = None
     ) -> config_entries.ConfigFlowResult:
-        """Allow updating linked inverter entities."""
+        """Allow changing the linked FoxESS device or customizing entities."""
         reconfigure_entry = (
             self._get_reconfigure_entry()
             if hasattr(self, "_get_reconfigure_entry")
@@ -238,29 +387,59 @@ class SmortEnergyConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         if reconfigure_entry is None:
             return self.async_abort(reason="reconfigure_failed")
 
+        self._reconfigure_entry = reconfigure_entry
         current_data = {**reconfigure_entry.data, **reconfigure_entry.options}
+
         if user_input is not None:
-            updated = {**current_data, **user_input}
-            title = (updated.get(CONF_NAME) or reconfigure_entry.title).strip()
-            updated[CONF_NAME] = title
-            if hasattr(self, "async_update_reload_and_abort"):
-                return self.async_update_reload_and_abort(
-                    reconfigure_entry,
-                    title=title,
-                    data=updated,
-                    options={},
-                    reason="reconfigure_successful",
-                )
-            self.hass.config_entries.async_update_entry(
-                reconfigure_entry, title=title, data=updated, options={}
+            updated = dict(current_data)
+            name = (user_input.get(CONF_NAME) or reconfigure_entry.title).strip()
+            updated[CONF_NAME] = name
+            new_device_id = user_input.get(CONF_DEVICE_ID)
+            customize = bool(user_input.get(CONF_CUSTOMIZE_ENTITIES, False))
+
+            if new_device_id and new_device_id != current_data.get(CONF_DEVICE_ID):
+                updated[CONF_DEVICE_ID] = new_device_id
+                for key in ALL_ENTITY_KEYS:
+                    updated.pop(key, None)
+                updated.update(discover_foxess_entities(self.hass, new_device_id))
+            elif new_device_id:
+                updated[CONF_DEVICE_ID] = new_device_id
+                # Fill any missing entities from the device without clobbering existing choices
+                for key, entity_id in discover_foxess_entities(self.hass, new_device_id).items():
+                    updated.setdefault(key, entity_id)
+
+            self._config_data = updated
+            has_required = bool(
+                updated.get(CONF_WORK_MODE_ENTITY) and updated.get(CONF_BATTERY_SOC_ENTITY)
             )
-            await self.hass.config_entries.async_reload(reconfigure_entry.entry_id)
-            return self.async_abort(reason="reconfigure_successful")
+            if customize or not has_required:
+                return await self.async_step_entities()
+
+            return await self._async_finish_reconfigure()
 
         return self.async_show_form(
             step_id="reconfigure",
-            data_schema=get_entities_schema(current_data),
+            data_schema=get_device_schema(self.hass, current_data),
         )
+
+    async def _async_finish_reconfigure(self) -> config_entries.ConfigFlowResult:
+        """Persist updated reconfigure data and reload the config entry."""
+        assert self._reconfigure_entry is not None
+        title = (self._config_data.get(CONF_NAME) or self._reconfigure_entry.title).strip()
+        self._config_data[CONF_NAME] = title
+        if hasattr(self, "async_update_reload_and_abort"):
+            return self.async_update_reload_and_abort(
+                self._reconfigure_entry,
+                title=title,
+                data=self._config_data,
+                options={},
+                reason="reconfigure_successful",
+            )
+        self.hass.config_entries.async_update_entry(
+            self._reconfigure_entry, title=title, data=self._config_data, options={}
+        )
+        await self.hass.config_entries.async_reload(self._reconfigure_entry.entry_id)
+        return self.async_abort(reason="reconfigure_successful")
 
     @staticmethod
     @callback

@@ -53,10 +53,8 @@ Replaces fragile command-line scripts and manual YAML automations with a clean, 
 
 1. Go to **Settings → Devices & Services → Add Integration**.
 2. Search for **FoxESS Smort Energy Manager**.
-3. **Step 1 — Inverter Entities**: Select your FoxESS Modbus entities:
-   - Required: `Work Mode` (`select.*`) and `Battery SoC` (`sensor.*`).
-   - Recommended control entities: `Export Power Limit`, `Import Power Limit`, `Force Charge Power`, `Min SoC (On Grid)` (`number.*`).
-   - Optional telemetry entities: `BMS 1/2 Capacity (kWh)`, `PV Power`, `Load Power`, `Grid Power` (`sensor.*`).
+3. **Step 1 — Select FoxESS Inverter**: Pick your **FoxESS - Modbus** device from the dropdown (auto-selected if you have one inverter). All 11 control and telemetry entities (`work_mode`, `battery_soc`, `export_power_limit`, `import_power_limit`, `force_charge_power`, `min_soc_on_grid`, BMS kWh, PV power, load power, and grid power) are discovered automatically!
+   - Optional: check **Review or customize detected entities manually** if you want to override any individual entity.
 4. **Step 2 — System Parameters**: Configure battery capacity (fallback if BMS sensors are not linked), PV peak kWp, Grid Import Limit, Export Limit, quiet morning charge rate, afternoon charge rate, morning window hours, and default mode.
 
 > **Note for FoxESS H3 Pro / H3 Smart users:** If daytime `Force Charge` or `Back-up` mode stalls with `foxess_modbus`, ensure you are running a `foxess_modbus` build that does not clamp `pwr_limit_bat_up` during daytime Force Charge windows.
