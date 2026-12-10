@@ -1,0 +1,80 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "FoxESS Inverter Entities",
+        "description": "Select the FoxESS Modbus entities that FoxESS Smort Energy Manager will monitor and control.",
+        "data": {
+          "name": "Manager Name",
+          "work_mode_entity": "Inverter Work Mode (Select)",
+          "battery_soc_entity": "Battery State of Charge (Sensor)",
+          "export_limit_entity": "Export Power Limit (Number)",
+          "import_limit_entity": "Import Power Limit (Number)",
+          "force_charge_power_entity": "Force Charge Power (Number)",
+          "min_soc_on_grid_entity": "Min SoC On Grid (Number)",
+          "bms1_kwh_entity": "BMS 1 Remaining kWh (Optional Sensor)",
+          "bms2_kwh_entity": "BMS 2 Remaining kWh (Optional Sensor)",
+          "pv_power_entity": "Live PV Power (Optional Sensor)",
+          "load_power_entity": "Live House Load Power (Optional Sensor)",
+          "grid_power_entity": "Live Grid Consumption Power (Optional Sensor)"
+        }
+      },
+      "parameters": {
+        "title": "Energy & Tariff Parameters",
+        "description": "Configure battery capacity, PV peak power, and G12w / RCE charging limits. Solar forecasts automatically use your Home Assistant location.",
+        "data": {
+          "battery_capacity_kwh": "Fallback Battery Capacity (kWh)",
+          "pv_peak_kwp": "Installed PV Peak Capacity (kWp)",
+          "import_limit_w": "Grid Import Power Limit (W)",
+          "export_limit_w": "Max Grid Export Power Limit (W)",
+          "morning_charge_kw": "Morning Quiet Charge Power (kW)",
+          "afternoon_charge_kw": "Afternoon Charge Power (kW)",
+          "morning_start_hour": "Morning Cheap Window Start Hour",
+          "morning_end_hour": "Morning Cheap Window End Hour",
+          "disable_selling_default": "Disable Selling Energy by Default (G12w Mode)"
+        }
+      },
+      "reconfigure": {
+        "title": "Reconfigure Inverter Entities",
+        "description": "Update the linked FoxESS Modbus entities for this manager.",
+        "data": {
+          "name": "Manager Name",
+          "work_mode_entity": "Inverter Work Mode (Select)",
+          "battery_soc_entity": "Battery State of Charge (Sensor)",
+          "export_limit_entity": "Export Power Limit (Number)",
+          "import_limit_entity": "Import Power Limit (Number)",
+          "force_charge_power_entity": "Force Charge Power (Number)",
+          "min_soc_on_grid_entity": "Min SoC On Grid (Number)",
+          "bms1_kwh_entity": "BMS 1 Remaining kWh (Optional Sensor)",
+          "bms2_kwh_entity": "BMS 2 Remaining kWh (Optional Sensor)",
+          "pv_power_entity": "Live PV Power (Optional Sensor)",
+          "load_power_entity": "Live House Load Power (Optional Sensor)",
+          "grid_power_entity": "Live Grid Consumption Power (Optional Sensor)"
+        }
+      }
+    },
+    "abort": {
+      "reconfigure_successful": "Inverter entities updated successfully.",
+      "reconfigure_failed": "Unable to find config entry to reconfigure."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Energy & Tariff Parameters",
+        "description": "Adjust default battery capacity, PV peak power, and charging limits.",
+        "data": {
+          "battery_capacity_kwh": "Fallback Battery Capacity (kWh)",
+          "pv_peak_kwp": "Installed PV Peak Capacity (kWp)",
+          "import_limit_w": "Grid Import Power Limit (W)",
+          "export_limit_w": "Max Grid Export Power Limit (W)",
+          "morning_charge_kw": "Morning Quiet Charge Power (kW)",
+          "afternoon_charge_kw": "Afternoon Charge Power (kW)",
+          "morning_start_hour": "Morning Cheap Window Start Hour",
+          "morning_end_hour": "Morning Cheap Window End Hour",
+          "disable_selling_default": "Disable Selling Energy by Default (G12w Mode)"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "name": "foxess-smort-energy-card",
+  "version": "0.1.0",
+  "description": "Lovelace companion card for Home Assistant FoxESS Smort Energy Manager integration",
+  "type": "module",
+  "scripts": {
+    "test": "node --test frontend/tests/*.test.js",
+    "build": "esbuild frontend/src/index.js --bundle --format=esm --target=es2022 --outfile=custom_components/foxess_smort_energy_manager/frontend/foxess-smort-energy-card.js",
+    "build:min": "esbuild frontend/src/index.js --bundle --format=esm --target=es2022 --minify --outfile=custom_components/foxess_smort_energy_manager/frontend/foxess-smort-energy-card.js"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0"
+  }
+}

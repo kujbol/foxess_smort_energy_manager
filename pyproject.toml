@@ -1,0 +1,12 @@
+[project]
+name = "foxess_smort_energy_manager"
+version = "0.1.0"
+description = "Smart battery & solar schedule manager for FoxESS inverters in Home Assistant"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = []
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+asyncio_mode = "auto"

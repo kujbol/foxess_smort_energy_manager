@@ -1,0 +1,19 @@
+{
+  "domain": "foxess_smort_energy_manager",
+  "name": "FoxESS Smort Energy Manager",
+  "after_dependencies": [
+    "frontend",
+    "http",
+    "lovelace"
+  ],
+  "codeowners": [
+    "@kujbol"
+  ],
+  "config_flow": true,
+  "documentation": "https://github.com/kujbol/foxess_smort_energy_manager",
+  "integration_type": "service",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/kujbol/foxess_smort_energy_manager/issues",
+  "requirements": [],
+  "version": "0.1.0"
+}

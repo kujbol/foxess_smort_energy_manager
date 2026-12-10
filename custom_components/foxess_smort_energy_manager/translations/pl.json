@@ -1,0 +1,80 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Encje falownika FoxESS",
+        "description": "Wybierz encje FoxESS Modbus, które FoxESS Smort Energy Manager będzie monitorować i kontrolować.",
+        "data": {
+          "name": "Nazwa menedżera",
+          "work_mode_entity": "Tryb pracy falownika (Select)",
+          "battery_soc_entity": "Naładowanie baterii SoC (Sensor)",
+          "export_limit_entity": "Limit mocy eksportu (Number)",
+          "import_limit_entity": "Limit mocy importu (Number)",
+          "force_charge_power_entity": "Moc wymuszonego ładowania (Number)",
+          "min_soc_on_grid_entity": "Minimalne SoC On-Grid (Number)",
+          "bms1_kwh_entity": "BMS 1 pozostałe kWh (Opcjonalny sensor)",
+          "bms2_kwh_entity": "BMS 2 pozostałe kWh (Opcjonalny sensor)",
+          "pv_power_entity": "Aktualna moc PV (Opcjonalny sensor)",
+          "load_power_entity": "Aktualne zużycie domu (Opcjonalny sensor)",
+          "grid_power_entity": "Aktualny pobór z sieci (Opcjonalny sensor)"
+        }
+      },
+      "parameters": {
+        "title": "Parametry energii i taryfy",
+        "description": "Skonfiguruj pojemność magazynu, moc instalacji PV oraz limity ładowania dla G12w / RCE. Prognoza pogody automatycznie korzysta z lokalizacji Home Assistant.",
+        "data": {
+          "battery_capacity_kwh": "Domyślna pojemność baterii (kWh)",
+          "pv_peak_kwp": "Moc szczytowa instalacji PV (kWp)",
+          "import_limit_w": "Limit poboru z sieci (W)",
+          "export_limit_w": "Maksymalny limit eksportu (W)",
+          "morning_charge_kw": "Moc cichego ładowania porannego (kW)",
+          "afternoon_charge_kw": "Moc ładowania popołudniowego (kW)",
+          "morning_start_hour": "Początek porannego okna ładowania (godz.)",
+          "morning_end_hour": "Koniec porannego okna ładowania (godz.)",
+          "disable_selling_default": "Domyślnie wyłącz sprzedaż energii (tryb G12w)"
+        }
+      },
+      "reconfigure": {
+        "title": "Rekonfiguruj encje falownika",
+        "description": "Zaktualizuj powiązane encje FoxESS Modbus.",
+        "data": {
+          "name": "Nazwa menedżera",
+          "work_mode_entity": "Tryb pracy falownika (Select)",
+          "battery_soc_entity": "Naładowanie baterii SoC (Sensor)",
+          "export_limit_entity": "Limit mocy eksportu (Number)",
+          "import_limit_entity": "Limit mocy importu (Number)",
+          "force_charge_power_entity": "Moc wymuszonego ładowania (Number)",
+          "min_soc_on_grid_entity": "Minimalne SoC On-Grid (Number)",
+          "bms1_kwh_entity": "BMS 1 pozostałe kWh (Opcjonalny sensor)",
+          "bms2_kwh_entity": "BMS 2 pozostałe kWh (Opcjonalny sensor)",
+          "pv_power_entity": "Aktualna moc PV (Opcjonalny sensor)",
+          "load_power_entity": "Aktualne zużycie domu (Opcjonalny sensor)",
+          "grid_power_entity": "Aktualny pobór z sieci (Opcjonalny sensor)"
+        }
+      }
+    },
+    "abort": {
+      "reconfigure_successful": "Encje falownika zostały zaktualizowane.",
+      "reconfigure_failed": "Nie znaleziono wpisu konfiguracji."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Parametry energii i taryfy",
+        "description": "Dostosuj pojemność baterii, moc PV i limity mocy ładowania.",
+        "data": {
+          "battery_capacity_kwh": "Domyślna pojemność baterii (kWh)",
+          "pv_peak_kwp": "Moc szczytowa instalacji PV (kWp)",
+          "import_limit_w": "Limit poboru z sieci (W)",
+          "export_limit_w": "Maksymalny limit eksportu (W)",
+          "morning_charge_kw": "Moc cichego ładowania porannego (kW)",
+          "afternoon_charge_kw": "Moc ładowania popołudniowego (kW)",
+          "morning_start_hour": "Początek porannego okna ładowania (godz.)",
+          "morning_end_hour": "Koniec porannego okna ładowania (godz.)",
+          "disable_selling_default": "Domyślnie wyłącz sprzedaż energii (tryb G12w)"
+        }
+      }
+    }
+  }
+}
