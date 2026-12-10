@@ -1,5 +1,5 @@
 // frontend/src/constants.js
-var CARD_VERSION = "0.1.3";
+var CARD_VERSION = "0.1.4";
 var MODE_THEMES = {
   "Force Charge": {
     color: "#3b82f6",
