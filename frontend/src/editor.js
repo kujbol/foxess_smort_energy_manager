@@ -119,7 +119,7 @@ export class FoxessSmortEnergyCardEditor extends HTMLElement {
     this._form.schema = [
       {
         name: "entity",
-        required: true,
+        required: false,
         selector: {
           entity: {
             filter: [

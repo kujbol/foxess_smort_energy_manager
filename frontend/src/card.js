@@ -31,7 +31,6 @@ export class FoxessSmortEnergyCard extends HTMLElement {
 
   static getStubConfig() {
     return {
-      entity: "sensor.foxess_smort_energy_schedule",
       layout: "expanded",
     };
   }
@@ -53,14 +52,25 @@ export class FoxessSmortEnergyCard extends HTMLElement {
   }
 
   setConfig(config) {
-    if (!config || !config.entity) {
-      throw new Error("Please define an 'entity' (Schedule sensor) in card configuration.");
-    }
     this._config = {
       layout: "expanded",
-      ...config,
+      ...(config || {}),
     };
     if (this._hass) this.render();
+  }
+
+  _resolveScheduleEntityId() {
+    if (!this._hass || !this._hass.states) return this._config?.entity || "";
+    const configured = this._config?.entity;
+    if (configured && this._hass.states[configured]) {
+      return configured;
+    }
+    const discovered = Object.keys(this._hass.states).find((eid) => {
+      if (!eid.startsWith("sensor.")) return false;
+      const st = this._hass.states[eid];
+      return Array.isArray(st?.attributes?.compressed_schedule);
+    });
+    return discovered || configured || "";
   }
 
   set hass(hass) {
@@ -73,8 +83,9 @@ export class FoxessSmortEnergyCard extends HTMLElement {
   }
 
   _findCompanionEntities() {
-    if (!this._hass || !this._hass.states || !this._config?.entity) return {};
-    const primaryId = this._config.entity;
+    if (!this._hass || !this._hass.states) return {};
+    const primaryId = this._resolveScheduleEntityId();
+    if (!primaryId) return {};
     const rawName = primaryId.includes(".") ? primaryId.split(".")[1] : primaryId;
     const baseName = rawName.replace(/_(schedule|automation|disable_selling)$/, "");
 
@@ -294,11 +305,12 @@ export class FoxessSmortEnergyCard extends HTMLElement {
     const scheduleState = comps.scheduleSensor;
 
     if (!scheduleState) {
+      const targetName = this._config.entity || "FoxESS Smort Energy schedule sensor";
       this.shadowRoot.innerHTML = `
         <style>${CARD_STYLES}</style>
         <ha-card>
           <div class="empty-schedule">
-            Waiting for <code>${escapeHtml(this._config.entity)}</code>…
+            Waiting for <code>${escapeHtml(targetName)}</code>…
           </div>
         </ha-card>
       `;
