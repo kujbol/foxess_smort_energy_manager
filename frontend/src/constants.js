@@ -2,7 +2,7 @@
  * Shared constants, icons, and color tokens for FoxESS Smort Energy Card.
  */
 
-export const CARD_VERSION = "0.1.4";
+export const CARD_VERSION = "0.1.5";
 
 export const MODE_THEMES = {
   "Force Charge": {

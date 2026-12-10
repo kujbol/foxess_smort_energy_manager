@@ -142,6 +142,15 @@ export class FoxessSmortEnergyCard extends HTMLElement {
     const liveSoc = readNumericState(this._hass, telemetry.battery_soc_entity, telemetry.battery_soc);
     const livePv = readNumericState(this._hass, telemetry.pv_power_entity, telemetry.pv_power_kw);
     const liveLoad = readNumericState(this._hass, telemetry.load_power_entity, telemetry.load_power_kw);
+    const liveGrid = readNumericState(this._hass, telemetry.grid_power_entity, telemetry.grid_power_kw);
+    const gridColor =
+      liveGrid != null && liveGrid < -0.05
+        ? "#f97316"
+        : liveGrid != null && liveGrid > 0.05
+          ? "#10b981"
+          : "#94a3b8";
+    const gridSub =
+      liveGrid == null ? "Grid" : liveGrid < -0.05 ? "Import" : liveGrid > 0.05 ? "Export" : "Idle";
     const totalPvForecast = attrs.total_pv_predicted_kwh;
     const currentPrice = currentSlot.price_pln_mwh;
     const socColor = getBatteryColor(liveSoc);
@@ -202,6 +211,11 @@ export class FoxessSmortEnergyCard extends HTMLElement {
           <div class="metric-top"><span>Load</span><span style="color:#60a5fa">${ICONS.home}</span></div>
           <div class="metric-val">${formatNumber(liveLoad, 2)} <span class="metric-sub">kW</span></div>
           <div class="metric-sub">House</div>
+        </div>
+        <div class="metric-tile">
+          <div class="metric-top"><span>Grid CT</span><span style="color:${gridColor}">${ICONS.grid}</span></div>
+          <div class="metric-val" style="color:${liveGrid != null && Math.abs(liveGrid) > 0.05 ? gridColor : "inherit"}">${formatNumber(liveGrid, 2)} <span class="metric-sub">kW</span></div>
+          <div class="metric-sub">${gridSub}</div>
         </div>
         <div class="metric-tile">
           <div class="metric-top"><span>Forecast</span><span style="color:#f59e0b">${ICONS.solar}</span></div>

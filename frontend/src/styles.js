@@ -146,17 +146,20 @@ export const CARD_STYLES = `
   /* ---- Live Energy Strip ---- */
   .energy-strip {
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(6, minmax(0, 1fr));
     gap: 8px;
     margin-bottom: 14px;
   }
 
-  @media (max-width: 560px) {
+  @media (max-width: 680px) {
+    .energy-strip {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 420px) {
     .energy-strip {
       grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-    .metric-tile.is-battery {
-      grid-column: span 2;
     }
   }
 

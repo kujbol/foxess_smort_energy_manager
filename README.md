@@ -1,7 +1,18 @@
-# FoxESS Smort Energy Manager
+<p align="center">
+  <img src="https://raw.githubusercontent.com/kujbol/foxess_smort_energy_manager/main/images/logo.png" alt="FoxESS Smort Energy Manager Logo" width="180">
+</p>
 
-[![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://github.com/hacs/integration)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+<h1 align="center">FoxESS Smort Energy Manager</h1>
+
+<p align="center">
+  <strong>Automated FoxESS hybrid inverter scheduling &amp; interactive Lovelace dashboard card for Home Assistant</strong>
+</p>
+
+<p align="center">
+  <a href="https://github.com/hacs/integration"><img src="https://img.shields.io/badge/HACS-Custom-41BDF5.svg" alt="HACS Custom"></a>
+  <a href="https://github.com/kujbol/foxess_smort_energy_manager/releases"><img src="https://img.shields.io/github/v/release/kujbol/foxess_smort_energy_manager?color=10b981" alt="GitHub Release"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License: MIT"></a>
+</p>
 
 A Home Assistant custom integration and bundled Lovelace dashboard card for automated **FoxESS** hybrid inverter scheduling via **FoxESS Modbus**.
 
