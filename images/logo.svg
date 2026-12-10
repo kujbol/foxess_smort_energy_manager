@@ -1,104 +1,43 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
-  <defs>
-    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#0f172a" />
-      <stop offset="55%" stop-color="#17253d" />
-      <stop offset="100%" stop-color="#1e293b" />
-    </linearGradient>
+  <!-- Solid flat rounded-square tile (zero gradients, zero glows, zero strokes) -->
+  <rect x="32" y="32" width="960" height="960" rx="220" fill="#1E293B" />
 
-    <radialGradient id="solarGlow" cx="50%" cy="40%" r="48%">
-      <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.34" />
-      <stop offset="55%" stop-color="#f59e0b" stop-opacity="0.10" />
-      <stop offset="100%" stop-color="#f59e0b" stop-opacity="0" />
-    </radialGradient>
-
-    <linearGradient id="sunHalo" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#fde047" />
-      <stop offset="100%" stop-color="#f59e0b" />
-    </linearGradient>
-
-    <linearGradient id="foxMain" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#fb923c" />
-      <stop offset="100%" stop-color="#ea580c" />
-    </linearGradient>
-
-    <linearGradient id="foxLight" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#fbbf24" />
-      <stop offset="100%" stop-color="#f97316" />
-    </linearGradient>
-
-    <linearGradient id="foxCheek" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#f8fafc" />
-      <stop offset="100%" stop-color="#e2e8f0" />
-    </linearGradient>
-
-    <linearGradient id="boltGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#38bdf8" />
-      <stop offset="100%" stop-color="#2563eb" />
-    </linearGradient>
-
-    <radialGradient id="boltGlow" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.45" />
-      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0" />
-    </radialGradient>
-  </defs>
-
-  <!-- Rounded-square tile background (transparent outside corners) -->
-  <rect x="32" y="32" width="960" height="960" rx="200" fill="url(#bgGrad)" />
-  <rect x="32" y="32" width="960" height="960" rx="200" fill="url(#solarGlow)" />
-  <rect x="36" y="36" width="952" height="952" rx="196" fill="none" stroke="rgba(248, 250, 252, 0.12)" stroke-width="4" />
-
-  <!-- Minimal golden solar halo behind fox ears -->
-  <circle cx="512" cy="370" r="196" fill="none" stroke="url(#sunHalo)" stroke-width="10" stroke-opacity="0.32" />
-  <path d="M350,330 A172,172 0 0,1 674,330" fill="none" stroke="url(#sunHalo)" stroke-width="14" stroke-linecap="round" stroke-opacity="0.75" />
-
-  <!-- Subtle top sun rays -->
-  <g stroke="url(#sunHalo)" stroke-width="12" stroke-linecap="round" stroke-opacity="0.8">
-    <line x1="512" y1="126" x2="512" y2="162" />
-    <line x1="398" y1="152" x2="414" y2="184" />
-    <line x1="626" y1="152" x2="610" y2="184" />
-    <line x1="306" y1="216" x2="334" y2="240" />
-    <line x1="718" y1="216" x2="690" y2="240" />
+  <!-- Combined Sun + Thunder emblem rising above the fox -->
+  <g fill="#FBBF24">
+    <rect x="498" y="108" width="28" height="48" rx="14" />
+    <rect x="498" y="108" width="28" height="48" rx="14" transform="rotate(-30 512 326)" />
+    <rect x="498" y="108" width="28" height="48" rx="14" transform="rotate(30 512 326)" />
+    <rect x="498" y="108" width="28" height="48" rx="14" transform="rotate(-60 512 326)" />
+    <rect x="498" y="108" width="28" height="48" rx="14" transform="rotate(60 512 326)" />
+    <rect x="498" y="108" width="28" height="48" rx="14" transform="rotate(-90 512 326)" />
+    <rect x="498" y="108" width="28" height="48" rx="14" transform="rotate(90 512 326)" />
+    <circle cx="512" cy="326" r="146" />
   </g>
 
-  <!-- Geometric Origami Fox Head -->
-  <!-- Left & Right Outer Ears -->
-  <polygon points="248,256 382,368 272,510" fill="#c2410c" />
-  <polygon points="776,256 642,368 752,510" fill="#c2410c" />
+  <!-- Crisp flat lightning bolt cutout centered cleanly in upper sun above fox forehead -->
+  <polygon points="536,220 452,328 508,328 488,412 572,304 516,304" fill="#1E293B" />
 
-  <!-- Inner Ear Highlights -->
-  <polygon points="266,294 358,370 294,458" fill="#fdba74" opacity="0.9" />
-  <polygon points="758,294 666,370 730,458" fill="#fdba74" opacity="0.9" />
+  <!-- Flat geometric Fox head -->
+  <!-- Outer ears -->
+  <polygon points="248,370 388,478 272,624" fill="#EA580C" />
+  <polygon points="776,370 636,478 752,624" fill="#EA580C" />
 
-  <!-- Forehead Crown -->
-  <polygon points="382,368 512,334 642,368 512,566" fill="url(#foxLight)" />
+  <!-- Inner ear accents -->
+  <polygon points="274,414 362,482 298,568" fill="#FDE68A" />
+  <polygon points="750,414 662,482 726,568" fill="#FDE68A" />
 
-  <!-- Upper Sides / Temples -->
-  <polygon points="272,510 382,368 512,566 364,614" fill="url(#foxMain)" />
-  <polygon points="752,510 642,368 512,566 660,614" fill="url(#foxMain)" />
+  <!-- Main head silhouette (forehead dips cleanly to y=444 so lightning bolt stays unobstructed) -->
+  <polygon points="388,478 512,444 636,478 752,624 512,844 272,624" fill="#F97316" />
 
-  <!-- White/Slate Cheeks -->
-  <polygon points="272,510 364,614 512,728 332,640" fill="url(#foxCheek)" />
-  <polygon points="752,510 660,614 512,728 692,640" fill="url(#foxCheek)" />
+  <!-- Flat white cheeks -->
+  <polygon points="272,624 392,706 512,844 332,752" fill="#F8FAFC" />
+  <polygon points="752,624 632,706 512,844 692,752" fill="#F8FAFC" />
 
-  <!-- Lower Snout Bridge -->
-  <polygon points="364,614 512,566 512,728" fill="#fb923c" />
-  <polygon points="660,614 512,566 512,728" fill="#ea580c" />
+  <!-- Clean snout center plane -->
+  <polygon points="392,706 512,662 632,706 512,844" fill="#FB923C" />
 
-  <!-- Crisp Fox Eyes -->
-  <polygon points="370,518 442,542 396,554" fill="#0f172a" />
-  <polygon points="654,518 582,542 628,554" fill="#0f172a" />
-
-  <!-- Fox Nose -->
-  <polygon points="484,704 540,704 512,742" fill="#0f172a" />
-
-  <!-- Electric Energy Badge & Lightning Bolt Accent below/overlapping lower chin -->
-  <circle cx="512" cy="804" r="112" fill="url(#boltGlow)" />
-  <path
-    d="M532,726 L464,824 L512,824 L492,898 L560,798 L512,798 Z"
-    fill="url(#boltGrad)"
-    stroke="#e0f2fe"
-    stroke-width="6"
-    stroke-linejoin="round"
-  />
+  <!-- Minimal eyes & nose -->
+  <polygon points="368,620 442,646 394,660" fill="#1E293B" />
+  <polygon points="656,620 582,646 630,660" fill="#1E293B" />
+  <polygon points="482,808 542,808 512,850" fill="#1E293B" />
 </svg>
