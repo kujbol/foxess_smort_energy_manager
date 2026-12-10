@@ -29,17 +29,16 @@
       },
       "parameters": {
         "title": "Energy & Tariff Parameters",
-        "description": "Configure battery capacity, PV peak power, and G12w / RCE charging limits. Solar forecasts automatically use your Home Assistant location.",
+        "description": "Choose your electricity tariff to automatically configure off-peak charging windows, and set battery and power limits. Solar forecasts automatically use your Home Assistant location.",
         "data": {
+          "tariff_type": "Electricity Tariff",
           "battery_capacity_kwh": "Fallback Battery Capacity (kWh)",
           "pv_peak_kwp": "Installed PV Peak Capacity (kWp)",
           "import_limit_w": "Grid Import Power Limit (W)",
           "export_limit_w": "Max Grid Export Power Limit (W)",
           "morning_charge_kw": "Morning Quiet Charge Power (kW)",
           "afternoon_charge_kw": "Afternoon Charge Power (kW)",
-          "morning_start_hour": "Morning Cheap Window Start Hour",
-          "morning_end_hour": "Morning Cheap Window End Hour",
-          "disable_selling_default": "Disable Selling Energy by Default (G12w Mode)"
+          "disable_selling_default": "Disable Selling Energy by Default"
         }
       },
       "reconfigure": {
@@ -61,18 +60,27 @@
     "step": {
       "init": {
         "title": "Energy & Tariff Parameters",
-        "description": "Adjust default battery capacity, PV peak power, and charging limits.",
+        "description": "Adjust your electricity tariff, battery capacity, PV peak power, and charging limits.",
         "data": {
+          "tariff_type": "Electricity Tariff",
           "battery_capacity_kwh": "Fallback Battery Capacity (kWh)",
           "pv_peak_kwp": "Installed PV Peak Capacity (kWp)",
           "import_limit_w": "Grid Import Power Limit (W)",
           "export_limit_w": "Max Grid Export Power Limit (W)",
           "morning_charge_kw": "Morning Quiet Charge Power (kW)",
           "afternoon_charge_kw": "Afternoon Charge Power (kW)",
-          "morning_start_hour": "Morning Cheap Window Start Hour",
-          "morning_end_hour": "Morning Cheap Window End Hour",
-          "disable_selling_default": "Disable Selling Energy by Default (G12w Mode)"
+          "disable_selling_default": "Disable Selling Energy by Default"
         }
+      }
+    }
+  },
+  "selector": {
+    "tariff_type": {
+      "options": {
+        "g12w": "G12w (Off-peak 22:00–06:00, 13:00–15:00 & Weekends)",
+        "g12": "G12 (Off-peak 22:00–06:00 & 13:00–15:00 Daily)",
+        "g12n": "G12n (Night 01:00–05:00 & Sundays)",
+        "g11": "G11 (Flat Rate — No Grid Charging)"
       }
     }
   }

@@ -28,11 +28,10 @@ from .const import (
     CONF_LOAD_POWER_ENTITY,
     CONF_MIN_SOC_ON_GRID_ENTITY,
     CONF_MORNING_CHARGE_KW,
-    CONF_MORNING_END_HOUR,
-    CONF_MORNING_START_HOUR,
     CONF_NAME,
     CONF_PV_PEAK_KWP,
     CONF_PV_POWER_ENTITY,
+    CONF_TARIFF_TYPE,
     CONF_WORK_MODE_ENTITY,
     DEFAULT_AFTERNOON_CHARGE_KW,
     DEFAULT_BATTERY_CAPACITY_KWH,
@@ -40,10 +39,9 @@ from .const import (
     DEFAULT_EXPORT_LIMIT_W,
     DEFAULT_IMPORT_LIMIT_W,
     DEFAULT_MORNING_CHARGE_KW,
-    DEFAULT_MORNING_END_HOUR,
-    DEFAULT_MORNING_START_HOUR,
     DEFAULT_NAME,
     DEFAULT_PV_PEAK_KWP,
+    DEFAULT_TARIFF_TYPE,
     DOMAIN,
     MAX_CHARGE_KW,
     MAX_EXPORT_LIMIT_W,
@@ -57,6 +55,7 @@ from .const import (
     STEP_EXPORT_LIMIT_W,
     STEP_IMPORT_LIMIT_W,
     STEP_PV_KWP,
+    TARIFF_MODES,
 )
 
 FOXESS_MODBUS_DOMAIN = "foxess_modbus"
@@ -217,10 +216,20 @@ def get_entities_schema(defaults: dict[str, Any] | None = None) -> vol.Schema:
 
 
 def get_parameters_schema(defaults: dict[str, Any] | None = None) -> vol.Schema:
-    """Step 2: Configure battery capacity, PV peak kWp, and charging power limits."""
+    """Step 2: Configure tariff, battery capacity, PV peak kWp, and charging power limits."""
     defaults = defaults or {}
     return vol.Schema(
         {
+            vol.Required(
+                CONF_TARIFF_TYPE,
+                default=str(defaults.get(CONF_TARIFF_TYPE, DEFAULT_TARIFF_TYPE)),
+            ): selector.SelectSelector(
+                selector.SelectSelectorConfig(
+                    options=TARIFF_MODES,
+                    translation_key="tariff_type",
+                    mode=selector.SelectSelectorMode.DROPDOWN,
+                )
+            ),
             vol.Required(
                 CONF_BATTERY_CAPACITY_KWH,
                 default=float(defaults.get(CONF_BATTERY_CAPACITY_KWH, DEFAULT_BATTERY_CAPACITY_KWH)),
@@ -273,24 +282,6 @@ def get_parameters_schema(defaults: dict[str, Any] | None = None) -> vol.Schema:
                 selector.NumberSelectorConfig(
                     min=MIN_CHARGE_KW, max=MAX_CHARGE_KW, step=STEP_CHARGE_KW,
                     unit_of_measurement="kW", mode=selector.NumberSelectorMode.SLIDER,
-                )
-            ),
-            vol.Required(
-                CONF_MORNING_START_HOUR,
-                default=int(defaults.get(CONF_MORNING_START_HOUR, DEFAULT_MORNING_START_HOUR)),
-            ): selector.NumberSelector(
-                selector.NumberSelectorConfig(
-                    min=0, max=5, step=1, unit_of_measurement="h",
-                    mode=selector.NumberSelectorMode.SLIDER,
-                )
-            ),
-            vol.Required(
-                CONF_MORNING_END_HOUR,
-                default=int(defaults.get(CONF_MORNING_END_HOUR, DEFAULT_MORNING_END_HOUR)),
-            ): selector.NumberSelector(
-                selector.NumberSelectorConfig(
-                    min=4, max=6, step=1, unit_of_measurement="h",
-                    mode=selector.NumberSelectorMode.SLIDER,
                 )
             ),
             vol.Required(

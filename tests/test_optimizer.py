@@ -6,6 +6,10 @@ from custom_components.foxess_smort_energy_manager.const import (
     MODE_FORCE_CHARGE,
     MODE_FORCE_DISCHARGE,
     MODE_SELF_USE,
+    TARIFF_G11,
+    TARIFF_G12,
+    TARIFF_G12N,
+    TARIFF_G12W,
 )
 from custom_components.foxess_smort_energy_manager.optimizer import (
     SLOTS_PER_DAY,
@@ -134,3 +138,34 @@ def test_build_full_and_compressed_schedule_merges_contiguous_blocks():
     assert compressed[1]["time"] == "03:00 - 05:00"
     assert compressed[1]["mode"] == MODE_FORCE_CHARGE
     assert compressed[2]["time"] == "05:00 - 23:59"
+
+
+def test_g12_charges_on_saturday_unlike_g12w():
+    saturday = datetime(2026, 1, 17, 2, 0)  # Winter Saturday
+    cfg_g12 = OptimizerConfig(tariff_type=TARIFF_G12, battery_capacity_kwh=20.0)
+    sched_g12 = generate_g12w_self_use_schedule([0.0] * SLOTS_PER_DAY, current_soc=10.0, config=cfg_g12, now=saturday)
+
+    assert any(s["mode"] == MODE_FORCE_CHARGE for s in sched_g12[3 * 4 : 6 * 4])
+    assert any(s["mode"] == MODE_FORCE_CHARGE for s in sched_g12[13 * 4 : 15 * 4])
+
+
+def test_g12n_charges_night_only_and_skips_sunday():
+    thursday = datetime(2026, 1, 15, 0, 0)
+    sunday = datetime(2026, 1, 18, 10, 0)
+    cfg = OptimizerConfig(tariff_type=TARIFF_G12N, battery_capacity_kwh=20.0)
+
+    sched_thu = generate_g12w_self_use_schedule([0.0] * SLOTS_PER_DAY, current_soc=10.0, config=cfg, now=thursday)
+    assert any(s["mode"] == MODE_FORCE_CHARGE for s in sched_thu[1 * 4 : 5 * 4])
+    assert all(s["mode"] == MODE_SELF_USE for s in sched_thu[13 * 4 : 15 * 4])
+
+    sched_sun = generate_g12w_self_use_schedule([0.0] * SLOTS_PER_DAY, current_soc=10.0, config=cfg, now=sunday)
+    assert all(s["mode"] == MODE_SELF_USE for s in sched_sun)
+
+
+def test_g11_is_all_self_use_on_weekday():
+    thursday = datetime(2026, 1, 15, 2, 0)
+    cfg = OptimizerConfig(tariff_type=TARIFF_G11, battery_capacity_kwh=20.0)
+    sched = generate_g12w_self_use_schedule([0.0] * SLOTS_PER_DAY, current_soc=10.0, config=cfg, now=thursday)
+
+    assert all(s["mode"] == MODE_SELF_USE for s in sched)
+    assert all(s["export_limit_w"] == 0 for s in sched)

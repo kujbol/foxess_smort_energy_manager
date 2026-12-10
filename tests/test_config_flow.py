@@ -31,13 +31,14 @@ from custom_components.foxess_smort_energy_manager.const import (
     CONF_LOAD_POWER_ENTITY,
     CONF_MIN_SOC_ON_GRID_ENTITY,
     CONF_MORNING_CHARGE_KW,
-    CONF_MORNING_END_HOUR,
-    CONF_MORNING_START_HOUR,
     CONF_NAME,
     CONF_PV_PEAK_KWP,
     CONF_PV_POWER_ENTITY,
+    CONF_TARIFF_TYPE,
     CONF_WORK_MODE_ENTITY,
     DOMAIN,
+    TARIFF_G12N,
+    TARIFF_G12W,
 )
 
 
@@ -129,20 +130,20 @@ async def test_device_auto_discovery_config_flow(hass: HomeAssistant):
         result3 = await hass.config_entries.flow.async_configure(
             result2["flow_id"],
             user_input={
+                CONF_TARIFF_TYPE: TARIFF_G12W,
                 CONF_BATTERY_CAPACITY_KWH: 20.0,
                 CONF_PV_PEAK_KWP: 10.0,
                 CONF_IMPORT_LIMIT_W: 25000,
                 CONF_EXPORT_LIMIT_W: 9000,
                 CONF_MORNING_CHARGE_KW: 8.0,
                 CONF_AFTERNOON_CHARGE_KW: 10.0,
-                CONF_MORNING_START_HOUR: 3,
-                CONF_MORNING_END_HOUR: 6,
                 CONF_DISABLE_SELLING_DEFAULT: True,
             },
         )
         assert result3["type"] == FlowResultType.CREATE_ENTRY
         assert result3["title"] == "Home FoxESS"
         assert result3["data"][CONF_DEVICE_ID] == device_id
+        assert result3["data"][CONF_TARIFF_TYPE] == TARIFF_G12W
         assert result3["data"][CONF_WORK_MODE_ENTITY] == "select.my_fox_work_mode"
         assert result3["data"][CONF_BATTERY_SOC_ENTITY] == "sensor.my_fox_battery_soc_1"
         assert result3["data"][CONF_PV_POWER_ENTITY] == "sensor.pv_power_my_fox"
@@ -182,14 +183,13 @@ async def test_manual_entity_customization_flow(hass: HomeAssistant):
         result4 = await hass.config_entries.flow.async_configure(
             result3["flow_id"],
             user_input={
+                CONF_TARIFF_TYPE: TARIFF_G12W,
                 CONF_BATTERY_CAPACITY_KWH: 20.0,
                 CONF_PV_PEAK_KWP: 10.0,
                 CONF_IMPORT_LIMIT_W: 25000,
                 CONF_EXPORT_LIMIT_W: 9000,
                 CONF_MORNING_CHARGE_KW: 8.0,
                 CONF_AFTERNOON_CHARGE_KW: 10.0,
-                CONF_MORNING_START_HOUR: 3,
-                CONF_MORNING_END_HOUR: 6,
                 CONF_DISABLE_SELLING_DEFAULT: True,
             },
         )
@@ -222,18 +222,18 @@ async def test_options_flow_updates_parameters(hass: HomeAssistant):
         result2 = await hass.config_entries.options.async_configure(
             result["flow_id"],
             user_input={
+                CONF_TARIFF_TYPE: TARIFF_G12N,
                 CONF_BATTERY_CAPACITY_KWH: 25.0,
                 CONF_PV_PEAK_KWP: 12.0,
                 CONF_IMPORT_LIMIT_W: 30000,
                 CONF_EXPORT_LIMIT_W: 10000,
                 CONF_MORNING_CHARGE_KW: 7.0,
                 CONF_AFTERNOON_CHARGE_KW: 12.0,
-                CONF_MORNING_START_HOUR: 2,
-                CONF_MORNING_END_HOUR: 6,
                 CONF_DISABLE_SELLING_DEFAULT: False,
             },
         )
         assert result2["type"] == FlowResultType.CREATE_ENTRY
+        assert entry.data[CONF_TARIFF_TYPE] == TARIFF_G12N
         assert entry.data[CONF_IMPORT_LIMIT_W] == 30000
         assert entry.data[CONF_AFTERNOON_CHARGE_KW] == 12.0
 

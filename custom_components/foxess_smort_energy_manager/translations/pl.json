@@ -29,17 +29,16 @@
       },
       "parameters": {
         "title": "Parametry energii i taryfy",
-        "description": "Skonfiguruj pojemność magazynu, moc instalacji PV oraz limity ładowania dla G12w / RCE. Prognoza pogody automatycznie korzysta z lokalizacji Home Assistant.",
+        "description": "Wybierz taryfę energetyczną, aby automatycznie ustawić okna ładowania, oraz skonfiguruj pojemność magazynu i limity mocy. Prognoza pogody automatycznie korzysta z lokalizacji Home Assistant.",
         "data": {
+          "tariff_type": "Taryfa energetyczna",
           "battery_capacity_kwh": "Domyślna pojemność baterii (kWh)",
           "pv_peak_kwp": "Moc szczytowa instalacji PV (kWp)",
           "import_limit_w": "Limit poboru z sieci (W)",
           "export_limit_w": "Maksymalny limit eksportu (W)",
           "morning_charge_kw": "Moc cichego ładowania porannego (kW)",
           "afternoon_charge_kw": "Moc ładowania popołudniowego (kW)",
-          "morning_start_hour": "Początek porannego okna ładowania (godz.)",
-          "morning_end_hour": "Koniec porannego okna ładowania (godz.)",
-          "disable_selling_default": "Domyślnie wyłącz sprzedaż energii (tryb G12w)"
+          "disable_selling_default": "Domyślnie wyłącz sprzedaż energii"
         }
       },
       "reconfigure": {
@@ -61,18 +60,27 @@
     "step": {
       "init": {
         "title": "Parametry energii i taryfy",
-        "description": "Dostosuj pojemność baterii, moc PV i limity mocy ładowania.",
+        "description": "Dostosuj taryfę energetyczną, pojemność baterii, moc PV i limity mocy ładowania.",
         "data": {
+          "tariff_type": "Taryfa energetyczna",
           "battery_capacity_kwh": "Domyślna pojemność baterii (kWh)",
           "pv_peak_kwp": "Moc szczytowa instalacji PV (kWp)",
           "import_limit_w": "Limit poboru z sieci (W)",
           "export_limit_w": "Maksymalny limit eksportu (W)",
           "morning_charge_kw": "Moc cichego ładowania porannego (kW)",
           "afternoon_charge_kw": "Moc ładowania popołudniowego (kW)",
-          "morning_start_hour": "Początek porannego okna ładowania (godz.)",
-          "morning_end_hour": "Koniec porannego okna ładowania (godz.)",
-          "disable_selling_default": "Domyślnie wyłącz sprzedaż energii (tryb G12w)"
+          "disable_selling_default": "Domyślnie wyłącz sprzedaż energii"
         }
+      }
+    }
+  },
+  "selector": {
+    "tariff_type": {
+      "options": {
+        "g12w": "G12w (Tania 22:00–06:00, 13:00–15:00 i weekendy)",
+        "g12": "G12 (Tania 22:00–06:00 i 13:00–15:00 codziennie)",
+        "g12n": "G12n (Nocna 01:00–05:00 i niedziele)",
+        "g11": "G11 (Jednostrefowa — bez ładowania z sieci)"
       }
     }
   }

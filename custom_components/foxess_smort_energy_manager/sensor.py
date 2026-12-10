@@ -92,6 +92,7 @@ class SmortScheduleSensor(_SmortBaseSensor):
             "export_limit_w": c.export_limit_w,
             "morning_charge_kw": c.morning_charge_kw,
             "afternoon_charge_kw": c.afternoon_charge_kw,
+            "tariff_type": c.tariff_type,
             "morning_window": f"{c.morning_start_hour:02d}:00 - {c.morning_end_hour:02d}:00",
             "current_slot": curr,
             "next_transition": nxt,

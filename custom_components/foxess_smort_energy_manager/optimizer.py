@@ -28,9 +28,11 @@ from .const import (
     DEFAULT_MORNING_END_HOUR,
     DEFAULT_MORNING_START_HOUR,
     DEFAULT_SAFETY_RESERVE_PCT,
+    DEFAULT_TARIFF_TYPE,
     MODE_FORCE_CHARGE,
     MODE_FORCE_DISCHARGE,
     MODE_SELF_USE,
+    TARIFF_PROFILES,
 )
 
 SLOTS_PER_HOUR = 4
@@ -41,16 +43,22 @@ SLOTS_PER_DAY = 96
 class OptimizerConfig:
     """Runtime parameters for schedule generation."""
 
+    tariff_type: str = DEFAULT_TARIFF_TYPE
     battery_capacity_kwh: float = 20.0
     import_limit_w: int = DEFAULT_IMPORT_LIMIT_W
     export_limit_w: int = DEFAULT_EXPORT_LIMIT_W
     morning_charge_kw: float = DEFAULT_MORNING_CHARGE_KW
     afternoon_charge_kw: float = DEFAULT_AFTERNOON_CHARGE_KW
-    morning_start_hour: int = DEFAULT_MORNING_START_HOUR
-    morning_end_hour: int = DEFAULT_MORNING_END_HOUR
+    morning_start_hour: int | None = None
+    morning_end_hour: int | None = None
     min_soc_pct: int = DEFAULT_MIN_SOC_PCT
     safety_reserve_pct: int = DEFAULT_SAFETY_RESERVE_PCT
     dynamic_night_pct: float = 10.0
+
+
+def get_tariff_profile(tariff_type: str) -> dict[str, Any]:
+    """Return the automatic charging window profile for the given tariff."""
+    return TARIFF_PROFILES.get(tariff_type, TARIFF_PROFILES[DEFAULT_TARIFF_TYPE])
 
 
 def build_time_labels() -> list[str]:
@@ -194,13 +202,14 @@ def generate_g12w_self_use_schedule(
     config: OptimizerConfig,
     now: datetime,
 ) -> list[dict[str, Any]]:
-    """Generate a 96-slot G12w Disable-Selling schedule."""
+    """Generate a 96-slot tariff-aware Disable-Selling schedule."""
     import_limit_w = int(config.import_limit_w)
     morning_charge_kw = round(float(config.morning_charge_kw), 3)
     afternoon_charge_kw = round(float(config.afternoon_charge_kw), 3)
+    profile = get_tariff_profile(config.tariff_type)
 
-    # Weekends (Sat/Sun): cheap G12w rate all day -> Self Use
-    if now.weekday() in (5, 6):
+    # All-day off-peak days (e.g. Sat/Sun for G12w, Sun for G12n, all days for G11) -> Self Use
+    if now.weekday() in profile["cheap_weekdays"]:
         return [
             {
                 "mode": MODE_SELF_USE,
@@ -229,17 +238,32 @@ def generate_g12w_self_use_schedule(
     current_energy_kwh = max(min_soc_kwh, min(cap, cap * (current_soc / 100.0)))
     current_slot = now.hour * 4 + (now.minute // 15)
 
-    morning_start = max(0, min(5, int(config.morning_start_hour))) * 4
-    morning_end = max(morning_start + 4, min(6, int(config.morning_end_hour)) * 4)
-    morning_peak_end = 13 * 4
-    midday_start = 13 * 4
-    midday_end = 15 * 4
+    m_start_h = (
+        int(config.morning_start_hour)
+        if config.morning_start_hour is not None
+        else int(profile["morning_start_hour"])
+    )
+    m_end_h = (
+        int(config.morning_end_hour)
+        if config.morning_end_hour is not None
+        else int(profile["morning_end_hour"])
+    )
+    morning_start = max(0, min(23, m_start_h)) * 4
+    morning_end = max(morning_start, min(24, m_end_h) * 4)
+
+    has_afternoon = (
+        profile["afternoon_start_hour"] is not None
+        and profile["afternoon_end_hour"] is not None
+    )
+    midday_start = int(profile["afternoon_start_hour"]) * 4 if has_afternoon else 22 * 4
+    midday_end = int(profile["afternoon_end_hour"]) * 4 if has_afternoon else 22 * 4
+    morning_peak_end = midday_start
     evening_peak_end = 22 * 4
 
     morning_kwh_per_slot = morning_charge_kw * 0.25
     afternoon_kwh_per_slot = afternoon_charge_kw * 0.25
 
-    # 1. Morning window (default 03:00-06:00 @ 8 kW)
+    # 1. Morning / night cheap window (auto-configured from tariff)
     morning_deficit = _max_cumulative_deficit(load_15m_kwh, pv_15m_kwh, morning_end, morning_peak_end)
     full_day_deficit = _max_cumulative_deficit(load_15m_kwh, pv_15m_kwh, morning_end, evening_peak_end)
     clipped_if_full = _calc_morning_clipped_kwh(load_15m_kwh, pv_15m_kwh, morning_end, morning_peak_end, cap)
@@ -272,46 +296,48 @@ def generate_g12w_self_use_schedule(
         charge_kwh_per_slot=morning_kwh_per_slot,
     )
 
-    # 2. Afternoon window (13:00-15:00 @ 10 kW)
-    evening_deficit = _max_cumulative_deficit(load_15m_kwh, pv_15m_kwh, midday_end, evening_peak_end)
-    target_energy_at_15 = min(cap, reserve_kwh + evening_deficit)
+    # 2. Afternoon cheap window (when supported by tariff, e.g. 13:00-15:00 for G12w/G12)
+    midday_charge_slots: set[int] = set()
+    if has_afternoon and midday_end > midday_start:
+        evening_deficit = _max_cumulative_deficit(load_15m_kwh, pv_15m_kwh, midday_end, evening_peak_end)
+        target_energy_at_15 = min(cap, reserve_kwh + evening_deficit)
 
-    if current_slot < midday_start:
-        est_energy_at_13 = current_energy_kwh
-        for s in range(current_slot, midday_start):
-            if s in morning_charge_slots:
-                est_energy_at_13 = min(cap, est_energy_at_13 + morning_kwh_per_slot)
-            else:
-                net = pv_15m_kwh[s] - load_15m_kwh[s]
-                est_energy_at_13 = (
-                    min(cap, est_energy_at_13 + net) if net >= 0 else max(min_soc_kwh, est_energy_at_13 + net)
-                )
-    elif current_slot < midday_end:
-        est_energy_at_13 = current_energy_kwh
-    else:
-        est_energy_at_13 = min_soc_kwh
-        for s in range(morning_start, midday_start):
-            if s in morning_charge_slots:
-                est_energy_at_13 = min(cap, est_energy_at_13 + morning_kwh_per_slot)
-            else:
-                net = pv_15m_kwh[s] - load_15m_kwh[s]
-                est_energy_at_13 = (
-                    min(cap, est_energy_at_13 + net) if net >= 0 else max(min_soc_kwh, est_energy_at_13 + net)
-                )
+        if current_slot < midday_start:
+            est_energy_at_13 = current_energy_kwh
+            for s in range(current_slot, midday_start):
+                if s in morning_charge_slots:
+                    est_energy_at_13 = min(cap, est_energy_at_13 + morning_kwh_per_slot)
+                else:
+                    net = pv_15m_kwh[s] - load_15m_kwh[s]
+                    est_energy_at_13 = (
+                        min(cap, est_energy_at_13 + net) if net >= 0 else max(min_soc_kwh, est_energy_at_13 + net)
+                    )
+        elif current_slot < midday_end:
+            est_energy_at_13 = current_energy_kwh
+        else:
+            est_energy_at_13 = min_soc_kwh
+            for s in range(morning_start, midday_start):
+                if s in morning_charge_slots:
+                    est_energy_at_13 = min(cap, est_energy_at_13 + morning_kwh_per_slot)
+                else:
+                    net = pv_15m_kwh[s] - load_15m_kwh[s]
+                    est_energy_at_13 = (
+                        min(cap, est_energy_at_13 + net) if net >= 0 else max(min_soc_kwh, est_energy_at_13 + net)
+                    )
 
-    midday_eval_slot = current_slot if current_slot < midday_end else midday_start
-    midday_charge_slots = _select_charge_slots_in_window(
-        start_energy_kwh=est_energy_at_13,
-        target_energy_kwh=target_energy_at_15,
-        win_start=midday_start,
-        win_end=midday_end,
-        current_slot=midday_eval_slot,
-        load_15m_kwh=load_15m_kwh,
-        pv_15m_kwh=pv_15m_kwh,
-        battery_capacity_kwh=cap,
-        min_soc_kwh=min_soc_kwh,
-        charge_kwh_per_slot=afternoon_kwh_per_slot,
-    )
+        midday_eval_slot = current_slot if current_slot < midday_end else midday_start
+        midday_charge_slots = _select_charge_slots_in_window(
+            start_energy_kwh=est_energy_at_13,
+            target_energy_kwh=target_energy_at_15,
+            win_start=midday_start,
+            win_end=midday_end,
+            current_slot=midday_eval_slot,
+            load_15m_kwh=load_15m_kwh,
+            pv_15m_kwh=pv_15m_kwh,
+            battery_capacity_kwh=cap,
+            min_soc_kwh=min_soc_kwh,
+            charge_kwh_per_slot=afternoon_kwh_per_slot,
+        )
 
     charge_slots = morning_charge_slots | midday_charge_slots
     schedule: list[dict[str, Any]] = []

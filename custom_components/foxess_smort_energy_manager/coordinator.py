@@ -33,6 +33,7 @@ from .const import (
     CONF_NAME,
     CONF_PV_PEAK_KWP,
     CONF_PV_POWER_ENTITY,
+    CONF_TARIFF_TYPE,
     CONF_WORK_MODE_ENTITY,
     DEFAULT_AFTERNOON_CHARGE_KW,
     DEFAULT_AUTOMATION_ENABLED,
@@ -41,13 +42,13 @@ from .const import (
     DEFAULT_EXPORT_LIMIT_W,
     DEFAULT_IMPORT_LIMIT_W,
     DEFAULT_MORNING_CHARGE_KW,
-    DEFAULT_MORNING_END_HOUR,
-    DEFAULT_MORNING_START_HOUR,
     DEFAULT_NAME,
     DEFAULT_PV_PEAK_KWP,
+    DEFAULT_TARIFF_TYPE,
     DOMAIN,
     MODE_SELF_USE,
     PLAN_REFRESH_INTERVAL_HOURS,
+    TARIFF_PROFILES,
 )
 from .optimizer import (
     SLOTS_PER_DAY,
@@ -102,11 +103,13 @@ class SmortEnergyCoordinator:
         self.afternoon_charge_kw: float = float(
             data.get(CONF_AFTERNOON_CHARGE_KW, DEFAULT_AFTERNOON_CHARGE_KW)
         )
+        self.tariff_type: str = str(data.get(CONF_TARIFF_TYPE, DEFAULT_TARIFF_TYPE))
+        profile = TARIFF_PROFILES.get(self.tariff_type, TARIFF_PROFILES[DEFAULT_TARIFF_TYPE])
         self.morning_start_hour: int = int(
-            data.get(CONF_MORNING_START_HOUR, DEFAULT_MORNING_START_HOUR)
+            data.get(CONF_MORNING_START_HOUR, profile["morning_start_hour"])
         )
         self.morning_end_hour: int = int(
-            data.get(CONF_MORNING_END_HOUR, DEFAULT_MORNING_END_HOUR)
+            data.get(CONF_MORNING_END_HOUR, profile["morning_end_hour"])
         )
 
         # Master toggles
@@ -287,14 +290,14 @@ class SmortEnergyCoordinator:
     def recalculate(self, now: datetime | None = None) -> None:
         """Recompute the 96-slot schedule from cached forecasts and current parameters."""
         now = now or dt_util.now()
+        profile = TARIFF_PROFILES.get(self.tariff_type, TARIFF_PROFILES[DEFAULT_TARIFF_TYPE])
         cfg = OptimizerConfig(
+            tariff_type=self.tariff_type,
             battery_capacity_kwh=self.get_battery_capacity_kwh(),
             import_limit_w=self.import_limit_w,
             export_limit_w=self.export_limit_w,
             morning_charge_kw=self.morning_charge_kw,
             afternoon_charge_kw=self.afternoon_charge_kw,
-            morning_start_hour=self.morning_start_hour,
-            morning_end_hour=self.morning_end_hour,
         )
 
         if self.disable_selling:
@@ -304,7 +307,7 @@ class SmortEnergyCoordinator:
                 config=cfg,
                 now=now,
             )
-            self.status = "Force Self-Use (G12w)"
+            self.status = f"Force Self-Use ({profile['label']})"
         elif not self.has_rce_prices:
             self.schedule = []
             self.compressed_schedule = []

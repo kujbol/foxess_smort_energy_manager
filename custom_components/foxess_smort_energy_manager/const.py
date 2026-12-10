@@ -40,9 +40,48 @@ CONF_MORNING_END_HOUR = "morning_end_hour"
 CONF_DISABLE_SELLING_DEFAULT = "disable_selling_default"
 CONF_TARIFF_TYPE = "tariff_type"
 
-# Tariff modes
+# Tariff modes & automatic window profiles
 TARIFF_G12W = "g12w"
-TARIFF_MODES = [TARIFF_G12W]
+TARIFF_G12 = "g12"
+TARIFF_G12N = "g12n"
+TARIFF_G11 = "g11"
+TARIFF_MODES = [TARIFF_G12W, TARIFF_G12, TARIFF_G12N, TARIFF_G11]
+DEFAULT_TARIFF_TYPE = TARIFF_G12W
+
+TARIFF_PROFILES: dict[str, dict] = {
+    TARIFF_G12W: {
+        "label": "G12w",
+        "morning_start_hour": 3,
+        "morning_end_hour": 6,
+        "afternoon_start_hour": 13,
+        "afternoon_end_hour": 15,
+        "cheap_weekdays": (5, 6),  # Sat, Sun all-day off-peak
+    },
+    TARIFF_G12: {
+        "label": "G12",
+        "morning_start_hour": 3,
+        "morning_end_hour": 6,
+        "afternoon_start_hour": 13,
+        "afternoon_end_hour": 15,
+        "cheap_weekdays": (),  # Two-zone schedule every day
+    },
+    TARIFF_G12N: {
+        "label": "G12n",
+        "morning_start_hour": 1,
+        "morning_end_hour": 5,
+        "afternoon_start_hour": None,
+        "afternoon_end_hour": None,
+        "cheap_weekdays": (6,),  # Sunday all-day off-peak
+    },
+    TARIFF_G11: {
+        "label": "G11",
+        "morning_start_hour": 0,
+        "morning_end_hour": 0,
+        "afternoon_start_hour": None,
+        "afternoon_end_hour": None,
+        "cheap_weekdays": (0, 1, 2, 3, 4, 5, 6),  # Flat rate -> no grid force charging
+    },
+}
 
 # FoxESS work mode strings
 MODE_SELF_USE = "Self Use"
